@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="372" viewBox="0 0 860 372" font-family="'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo','Segoe UI',sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">Time to first token at ~16k input tokens (1 node, lower is better)</text>
+<line x1="270.0" y1="58" x2="270.0" y2="234" stroke="#d8dee4"/>
+<text x="270.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<line x1="362.0" y1="58" x2="362.0" y2="234" stroke="#d8dee4"/>
+<text x="362.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">5</text>
+<line x1="454.0" y1="58" x2="454.0" y2="234" stroke="#d8dee4"/>
+<text x="454.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">10</text>
+<line x1="546.0" y1="58" x2="546.0" y2="234" stroke="#d8dee4"/>
+<text x="546.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">15</text>
+<line x1="638.0" y1="58" x2="638.0" y2="234" stroke="#d8dee4"/>
+<text x="638.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">20</text>
+<line x1="730.0" y1="58" x2="730.0" y2="234" stroke="#d8dee4"/>
+<text x="730.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">25</text>
+<text x="500.0" y="272.0" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal">Time to first token (s, per-request median)</text>
+<text x="260.0" y="86.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.6-35B-A3B NVFP4 (+MTP)</text>
+<rect x="270" y="70.0" width="46.0" height="22" fill="#2563eb"/>
+<text x="322.0" y="86.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">2.5</text>
+<text x="260.0" y="120.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen4-35B-A3B FP8 (+MTP)</text>
+<rect x="270" y="104.0" width="57.0" height="22" fill="#9aa3ad"/>
+<text x="333.0" y="120.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">3.1</text>
+<text x="260.0" y="154.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">gpt-oss-120b MXFP4</text>
+<rect x="270" y="138.0" width="64.4" height="22" fill="#9aa3ad"/>
+<text x="340.4" y="154.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">3.5</text>
+<text x="260.0" y="188.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.8-27B NVFP4 (+DFlash2)</text>
+<rect x="270" y="172.0" width="141.7" height="22" fill="#9aa3ad"/>
+<text x="417.7" y="188.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">7.7</text>
+<text x="260.0" y="222.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Gemma-4-31B-it BF16</text>
+<rect x="270" y="206.0" width="425.0" height="22" fill="#9aa3ad"/>
+<text x="701.0" y="222.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">23.1</text>
+<text x="20.0" y="298.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Prompts: ~16k tokens of Korean technical-document context + a question, concurrency 2.</text>
+<text x="20.0" y="318.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">1 node, vLLM, greedy (temperature 0), thinking off (gpt-oss: reasoning effort low, reasoning tokens counted).</text>
+<text x="20.0" y="338.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Each request has different context, so the prefix cache does not shorten prefill. Brackets: speculative decoding.</text>
+<text x="20.0" y="358.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">Source: docs/dgx-spark/figures/speed_1node.csv (conditions and sources: docs/dgx-spark/README.md section 3).</text>
+</svg>

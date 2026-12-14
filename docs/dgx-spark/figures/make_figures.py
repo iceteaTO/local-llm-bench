@@ -3,7 +3,8 @@
 
     python3 -I docs/dgx-spark/figures/make_figures.py
 
-Output (next to this script): decode_tps_1node.svg, ttft_16k_1node.svg, setup.svg.
+Output (next to this script): decode_tps_1node.svg, ttft_16k_1node.svg, setup.svg,
+and English versions of the two charts (*_en.svg) for the English README.
 """
 import csv
 import math
@@ -122,6 +123,21 @@ def main():
             min(float(r["ttft_16k_s"]) for r in rows)),
         "setup.svg": setup_diagram(),
     }
+    common_en = "1 node, vLLM, greedy (temperature 0), thinking off (gpt-oss: reasoning effort low, reasoning tokens counted)."
+    src_en = "Source: docs/dgx-spark/figures/speed_1node.csv (conditions and sources: docs/dgx-spark/README.md section 3)."
+    out["decode_tps_1node_en.svg"] = bar_chart(
+        decode, "decode_tps_c4", "Decode speed per request (1 node, higher is better)", "Decode speed (tok/s, per-request median)",
+        ["Prompts: short Korean multiple-choice questions (no document), concurrency 4.", common_en,
+         "Decode speed = (generated tokens - 1) / (last token time - first token time). Brackets: speculative decoding.",
+         src_en],
+        max(float(r["decode_tps_c4"]) for r in rows))
+    out["ttft_16k_1node_en.svg"] = bar_chart(
+        sorted(rows, key=lambda r: float(r["ttft_16k_s"])), "ttft_16k_s",
+        "Time to first token at ~16k input tokens (1 node, lower is better)", "Time to first token (s, per-request median)",
+        ["Prompts: ~16k tokens of Korean technical-document context + a question, concurrency 2.", common_en,
+         "Each request has different context, so the prefix cache does not shorten prefill. Brackets: speculative decoding.",
+         src_en],
+        min(float(r["ttft_16k_s"]) for r in rows))
     for name, data in out.items():
         with open(os.path.join(HERE, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(data)

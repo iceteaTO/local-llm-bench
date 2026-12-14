@@ -26,8 +26,8 @@ DGX Spark 는 통합 메모리가 121.7 GiB 로 넉넉하지만 메모리 대역
 ## 결과 요약 (노드 1대)
 
 <p align="center">
-  <img src="docs/dgx-spark/figures/decode_tps_1node.svg" width="49%" alt="GB10 노드 1대의 요청당 생성 속도">
-  <img src="docs/dgx-spark/figures/ttft_16k_1node.svg" width="49%" alt="GB10 노드 1대의 16k 입력 첫 토큰 시간">
+  <img src="docs/dgx-spark/figures/decode_tps_1node.svg" width="85%" alt="GB10 노드 1대의 요청당 생성 속도">
+  <img src="docs/dgx-spark/figures/ttft_16k_1node.svg" width="85%" alt="GB10 노드 1대의 16k 입력 첫 토큰 시간">
 </p>
 
 | 모델 | 가중치 | 추측 디코딩 | 생성 tok/s (요청당) | 첫 토큰 시간 @ 16k |

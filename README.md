@@ -26,8 +26,8 @@ DGX Spark gives you 121.7 GiB of unified memory but only 273 GB/s of memory band
 ## Results at a glance (1 node)
 
 <p align="center">
-  <img src="docs/dgx-spark/figures/decode_tps_1node.svg" width="49%" alt="Decode speed per request on one GB10 node">
-  <img src="docs/dgx-spark/figures/ttft_16k_1node.svg" width="49%" alt="Time to first token at 16k input on one GB10 node">
+  <img src="docs/dgx-spark/figures/decode_tps_1node_en.svg" width="85%" alt="Decode speed per request on one GB10 node">
+  <img src="docs/dgx-spark/figures/ttft_16k_1node_en.svg" width="85%" alt="Time to first token at 16k input on one GB10 node">
 </p>
 
 | Model | Weights | Speculative decoding | Decode tok/s (per request) | TTFT @ 16k tokens |
