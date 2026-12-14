@@ -1,0 +1,6 @@
+model,format,speculative,decode_tps_c4,ttft_16k_s,weights_gb
+Qwen3.6-35B-A3B,NVFP4,MTP 3,59.5,2.5,23.4
+Qwen4-35B-A3B,FP8,MTP 3,23.0,3.1,60.2
+gpt-oss-120b,MXFP4,none,20.5,3.5,65.2
+Qwen3.8-27B,NVFP4,DFlash2 8,18.7,7.7,21.9
+Gemma-4-31B-it,BF16,none,3.7,23.1,62.5

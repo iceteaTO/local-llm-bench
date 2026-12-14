@@ -42,6 +42,10 @@ python3 -I kimi/score.py data results > scores.json
 
 `kimi_eval.py --live-dir live` 가 1초마다 쓰는 `live/state.json` 을 읽어, 처리 중인 요청 4건의 생각 글과 답, 진행 수, 정답률, 최근 끝난 문항을 보여 준다.
 
+![실시간 보기 화면 (가짜 데이터로 그린 예시)](docs/dgx-spark/figures/live_viewer_synthetic.png)
+
+위 화면은 화면 예시용 가짜 문항(`Sample question 1` 등)으로 그렸다. 실제 평가 문항은 들어 있지 않다.
+
 ```bash
 python3 -m http.server 8090 -d live      # 브라우저에서 http://127.0.0.1:8090/
 ```
@@ -54,6 +58,10 @@ RAGAS 방식으로 답변을 주장 문장으로 나누고, 주장마다 답변 
 python3 faith/faith_judge.py --base-url http://127.0.0.1:8000 --model <judge id> \
     --dataset items.jsonl --answers modelA=answers_a.jsonl --out faith.jsonl
 ```
+
+## DGX Spark (GB10) 현장 기록
+
+NVIDIA GB10 장비(DGX Spark 계열) 2대에서 공개 모델을 vLLM 으로 서빙하며 확인한 장비 한계, 돌아간 서빙 인자, 함정과 해결, 노드 1대 실측 속도는 [docs/dgx-spark/README.md](docs/dgx-spark/README.md).
 
 ## 데이터 규칙
 

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="372" viewBox="0 0 860 372" font-family="'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo','Segoe UI',sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">요청당 생성 속도 (노드 1대, 높을수록 좋음)</text>
+<line x1="270.0" y1="58" x2="270.0" y2="234" stroke="#d8dee4"/>
+<text x="270.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<line x1="423.3" y1="58" x2="423.3" y2="234" stroke="#d8dee4"/>
+<text x="423.3" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">20</text>
+<line x1="576.7" y1="58" x2="576.7" y2="234" stroke="#d8dee4"/>
+<text x="576.7" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">40</text>
+<line x1="730.0" y1="58" x2="730.0" y2="234" stroke="#d8dee4"/>
+<text x="730.0" y="252.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">60</text>
+<text x="500.0" y="272.0" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal">생성 속도 (tok/s, 요청당 중앙값)</text>
+<text x="260.0" y="86.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.6-35B-A3B NVFP4 (+MTP)</text>
+<rect x="270" y="70.0" width="456.2" height="22" fill="#2563eb"/>
+<text x="732.2" y="86.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold">59.5</text>
+<text x="260.0" y="120.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen4-35B-A3B FP8 (+MTP)</text>
+<rect x="270" y="104.0" width="176.3" height="22" fill="#9aa3ad"/>
+<text x="452.3" y="120.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">23.0</text>
+<text x="260.0" y="154.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">gpt-oss-120b MXFP4</text>
+<rect x="270" y="138.0" width="157.2" height="22" fill="#9aa3ad"/>
+<text x="433.2" y="154.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">20.5</text>
+<text x="260.0" y="188.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.8-27B NVFP4 (+DFlash2)</text>
+<rect x="270" y="172.0" width="143.4" height="22" fill="#9aa3ad"/>
+<text x="419.4" y="188.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">18.7</text>
+<text x="260.0" y="222.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Gemma-4-31B-it BF16</text>
+<rect x="270" y="206.0" width="28.4" height="22" fill="#9aa3ad"/>
+<text x="304.4" y="222.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">3.7</text>
+<text x="20.0" y="298.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">조건: 한국어 객관식 질문(짧은 입력, 문서 없음), 동시 요청 4건.</text>
+<text x="20.0" y="318.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">노드 1대, vLLM, greedy(temperature 0), thinking 끔(gpt-oss 는 reasoning effort low, 추론 토큰 포함).</text>
+<text x="20.0" y="338.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">생성 속도 = (생성 토큰 − 1) ÷ (마지막 토큰 시각 − 첫 토큰 시각). 괄호는 추측 디코딩 방식.</text>
+<text x="20.0" y="358.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">출처: docs/dgx-spark/figures/speed_1node.csv (측정 조건과 출처는 docs/dgx-spark/README.md 3장).</text>
+</svg>
