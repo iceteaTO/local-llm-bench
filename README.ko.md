@@ -23,7 +23,46 @@ DGX Spark 는 통합 메모리가 121.7 GiB 로 넉넉하지만 메모리 대역
 - **의존성이 없다.** 도구는 Python 표준 라이브러리만 쓰고, OpenAI 호환 vLLM 서버에 붙는다.
 - **안 해 본 것은 안 해 봤다고 적었다.** 아직 돌리지 않은 것은 "미검증"으로 표시했다.
 
-## 결과 요약 (노드 1대)
+## 결과 요약
+
+### 전체 속도 격자 (2026-12-14/15 측정)
+
+<p align="center">
+  <img src="docs/dgx-spark/figures/decode_grid_1k.svg" width="85%" alt="입력 1k 토큰, 동시 요청 수별 요청당 생성 속도">
+  <img src="docs/dgx-spark/figures/server_out_c16.svg" width="85%" alt="동시 요청 16건의 서버 전체 출력 속도">
+</p>
+
+| 모델 | 가중치 | 추측 디코딩 | 생성 c1 | 생성 c4 | 생성 c16 | 서버 출력 c16 | 첫 토큰 8k c1 | 첫 토큰 32k c1 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| **Qwen3.6-35B-A3B** | NVFP4 | MTP 3 | **117.7** | **69.8** | **47.1** | **338.9** | **1.1 초** | 5.2 초 |
+| Qwen4-35B-A3B | FP8 | MTP 3 | 54.0 | 30.8 | 21.5 | 159.6 | 1.3 초 | 5.2 초 |
+| gpt-oss-120b | MXFP4 | 없음 | 34.8 | 22.6 | 16.3 | 122.8 | 1.6 초 | 7.2 초 |
+| Qwen3.8-27B | NVFP4 | DFlash2 8 | 28.4 | 19.0 | 17.8 | 125.5 | 3.3 초 | 16.2 초 |
+| Gemma-4-31B-it | NVFP4 | 없음 | 6.8 | 6.6 | 6.1 | 44.8 | 5.5 초 | 47.5 초 |
+| Gemma-4-31B-it | BF16 | 없음 | 3.7 | 3.6 | 3.4 | 24.8 | 8.1 초 | 57.2 초 |
+
+서버마다 노드 1대. 생성은 요청당 tok/s 중앙값, 서버 출력은 서버 전체 tok/s 이고 둘 다 입력 1k 토큰이다. cN 은 동시 요청 N건. 조건: `speed/spark_bench.py`, 한국어 기술 문서 말뭉치 1k/8k/32k 토큰 + 요약 지시, 동시 요청 1/4/16, 조건마다 3회 반복, 최대 생성 512토큰, greedy, thinking 끔(gpt-oss 는 reasoning effort low, 추론 토큰 포함), seed 42. 서버는 `--max-num-seqs 8` 이라 동시 16건이면 절반은 빈 자리를 기다리고, 그 대기 시간이 첫 토큰 시간에 들어간다. 63칸 모두 오류 0건으로 끝났다. 모든 칸(첫 토큰 최소/최대, prefill tok/s, 수락률)은 [`speed_grid.csv`](docs/dgx-spark/figures/speed_grid.csv)에 있다.
+
+- **Gemma-4-31B-IT NVFP4 는 BF16 보다 생성이 약 1.8배 빠르다** (c1 6.8 대 3.7 tok/s, c16 서버 출력 44.8 대 24.8 tok/s). prefill 이득은 작다. 32k 첫 토큰은 47.5 초 대 57.2 초.
+
+### 노드 2대 TP=2 (Qwen3.8-27B NVFP4 + DFlash2)
+
+<p align="center">
+  <img src="docs/dgx-spark/figures/tp2_vs_1node.svg" width="85%" alt="노드 2대 TP=2 와 노드 1대의 요청당 생성 속도">
+</p>
+
+| 같은 격자, 입력 1k | 노드 1대 | 노드 2대 TP=2 | 배율 |
+|---|---:|---:|---:|
+| 요청당 생성, c1 | 28.4 | 48.1 | 1.69배 |
+| 요청당 생성, c4 | 19.0 | 31.6 | 1.66배 |
+| 요청당 생성, c16 | 17.8 | 21.9 | 1.23배 |
+| 서버 출력 tok/s, c16 | 125.5 | 153.9 | 1.23배 |
+| 요청당 생성, 32k c1 | 19.3 | 31.2 | 1.61배 |
+| 첫 토큰 시간, 32k c1 | 16.2 초 | 11.5 초 | 0.71배 |
+
+두 노드를 NCCL(200 Gb/s 링크 2개 모두 RoCE, NCCL 로그로 확인)로 묶었다. 요청 하나의 지연은 줄지만, 동시 16건에서 서버 전체 처리량은 장비 2배에 1.23배만 는다. 노드 1대 서버 2개를 따로 띄운 구성은 재지 않았다. DFlash2 수락률은 그대로다(0.15–0.28). 설정은 [현장 기록 5장](docs/dgx-spark/README.md#5-노드-2대-tp2).
+
+### 이전 노드 1대 측정 (조건이 다름)
 
 <p align="center">
   <img src="docs/dgx-spark/figures/decode_tps_1node.svg" width="85%" alt="GB10 노드 1대의 요청당 생성 속도">
@@ -38,9 +77,9 @@ DGX Spark 는 통합 메모리가 121.7 GiB 로 넉넉하지만 메모리 대역
 | Qwen3.8-27B | NVFP4 | DFlash2 8 | 18.7 | 7.7 초 |
 | Gemma-4-31B-it | BF16 | 없음 | 3.7 | 23.1 초 |
 
-생성 속도는 짧은 질문, 동시 요청 4건에서 잰 요청당 중앙값이다. 첫 토큰 시간은 약 16k 토큰 문서 문맥, 동시 요청 2건에서 쟀다. 둘 다 vLLM, greedy, thinking 끔(gpt-oss 는 reasoning effort low)이다. 자세한 조건, 서버 인자, 주의점은 [DGX Spark 현장 기록](docs/dgx-spark/README.md)에 있다.
+위 격자와 다른 측정이다. 생성 속도는 짧은 질문, 동시 요청 4건, 최대 생성 16,384토큰에서 잰 요청당 중앙값이다. 첫 토큰 시간은 약 16k 토큰 문서 문맥, 동시 요청 2건에서 쟀다. 둘 다 vLLM, greedy, thinking 끔(gpt-oss 는 reasoning effort low)이다. 자세한 조건, 서버 인자, 주의점은 [DGX Spark 현장 기록](docs/dgx-spark/README.md)에 있다.
 
-**요점:** GB10 에서 빠른 구성은 활성 파라미터가 작은 MoE, 4비트 가중치(NVFP4/MXFP4), 추측 디코딩을 함께 쓴다. BF16 dense 31B 모델은 서버 설정을 바꿔도 대역폭 상한인 약 4.4 tok/s 를 넘지 못한다.
+**요점:** GB10 에서 빠른 구성은 활성 파라미터가 작은 MoE, 4비트 가중치(NVFP4/MXFP4), 추측 디코딩을 함께 쓴다. BF16 dense 31B 모델은 서버 설정을 바꿔도 대역폭 상한인 약 4.4 tok/s 를 넘지 못하고, 같은 모델의 NVFP4 판은 6.8 tok/s 다.
 
 ## 구성
 
@@ -115,10 +154,22 @@ docs/dgx-spark/   현장 기록 + figures/ (CSV, make_figures.py, SVG)
 
 - [x] 공개 모델 5종의 노드 1대 생성 속도와 16k 첫 토큰 시간
 - [x] GB10 서빙 레시피와 함정
-- [ ] 전체 속도 격자: 입력 1k/8k/32k × 동시 요청 1/4/16
-- [ ] Gemma-4-31B-IT-NVFP4 서빙
-- [ ] 노드 2대 TP=2 (Qwen3.8-27B + DFlash2) 속도
-- [ ] 같은 모델들의 GPQA-Diamond, MMMU-Pro, ZeroBench 점수
+- [x] 전체 속도 격자: 입력 1k/8k/32k × 동시 요청 1/4/16
+- [x] Gemma-4-31B-IT-NVFP4 서빙
+- [x] 노드 2대 TP=2 (Qwen3.8-27B + DFlash2) 속도
+- [ ] 같은 모델들의 GPQA-Diamond, MMMU-Pro, ZeroBench 점수 (지금까지 Qwen3.6-35B-A3B NVFP4 만, 아래)
+
+### 지금까지의 평가 점수
+
+Qwen3.6-35B-A3B NVFP4 (전체 점수만 싣는다. 문항은 공개하지 않는다):
+
+| 벤치마크 | 점수 |
+|---|---:|
+| GPQA-Diamond | 83.3% (95% CI 78.8–87.4, 4회 평균) |
+| MMMU-Pro | 74.9% (standard-10 75.0, vision 74.9) |
+| ZeroBench | pass@1 4.6%, pass@5 13% |
+
+다른 모델은 아직 돌리지 않았다.
 
 ## 기여
 

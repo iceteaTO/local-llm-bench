@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="599" viewBox="0 0 880 599" font-family="'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo','Segoe UI',sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold">서버 전체 출력 속도, 동시 요청 16건 (높을수록 좋음)</text>
+<rect x="300.0" y="46" width="12" height="12" fill="#1d4ed8"/>
+<text x="318.0" y="57.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">입력 1k</text>
+<rect x="382.5" y="46" width="12" height="12" fill="#60a5fa"/>
+<text x="400.5" y="57.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">입력 8k</text>
+<rect x="465.0" y="46" width="12" height="12" fill="#9aa3ad"/>
+<text x="483.0" y="57.0" font-size="13" fill="#1f2328" text-anchor="start" font-weight="normal">입력 32k</text>
+<line x1="300.0" y1="78" x2="300.0" y2="441" stroke="#d8dee4"/>
+<text x="300.0" y="459.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">0</text>
+<line x1="410.0" y1="78" x2="410.0" y2="441" stroke="#d8dee4"/>
+<text x="410.0" y="459.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">100</text>
+<line x1="520.0" y1="78" x2="520.0" y2="441" stroke="#d8dee4"/>
+<text x="520.0" y="459.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">200</text>
+<line x1="630.0" y1="78" x2="630.0" y2="441" stroke="#d8dee4"/>
+<text x="630.0" y="459.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">300</text>
+<line x1="740.0" y1="78" x2="740.0" y2="441" stroke="#d8dee4"/>
+<text x="740.0" y="459.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">400</text>
+<text x="520.0" y="479.0" font-size="13" fill="#57606a" text-anchor="middle" font-weight="normal">출력 속도 (tok/s, 서버 전체)</text>
+<text x="290.0" y="112.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.6-35B-A3B NVFP4 (+MTP)</text>
+<rect x="300" y="90" width="372.8" height="11" fill="#1d4ed8"/>
+<text x="677.8" y="100.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">338.9</text>
+<rect x="300" y="103" width="225.6" height="11" fill="#60a5fa"/>
+<text x="530.6" y="113.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">205.1</text>
+<rect x="300" y="116" width="80.7" height="11" fill="#9aa3ad"/>
+<text x="385.7" y="126.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">73.4</text>
+<text x="290.0" y="163.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen4-35B-A3B FP8 (+MTP)</text>
+<rect x="300" y="141" width="175.6" height="11" fill="#1d4ed8"/>
+<text x="480.6" y="151.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">159.6</text>
+<rect x="300" y="154" width="130.0" height="11" fill="#60a5fa"/>
+<text x="435.0" y="164.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">118.2</text>
+<rect x="300" y="167" width="70.1" height="11" fill="#9aa3ad"/>
+<text x="375.1" y="177.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">63.7</text>
+<text x="290.0" y="214.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.8-27B NVFP4 (+DFlash2) TP=2</text>
+<rect x="300" y="192" width="169.3" height="11" fill="#1d4ed8"/>
+<text x="474.3" y="202.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">153.9</text>
+<rect x="300" y="205" width="88.7" height="11" fill="#60a5fa"/>
+<text x="393.7" y="215.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">80.6</text>
+<rect x="300" y="218" width="34.7" height="11" fill="#9aa3ad"/>
+<text x="339.6" y="228.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">31.5</text>
+<text x="290.0" y="265.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Qwen3.8-27B NVFP4 (+DFlash2)</text>
+<rect x="300" y="243" width="138.1" height="11" fill="#1d4ed8"/>
+<text x="443.1" y="253.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">125.5</text>
+<rect x="300" y="256" width="66.9" height="11" fill="#60a5fa"/>
+<text x="371.9" y="266.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">60.8</text>
+<rect x="300" y="269" width="24.6" height="11" fill="#9aa3ad"/>
+<text x="329.6" y="279.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">22.4</text>
+<text x="290.0" y="316.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">gpt-oss-120b MXFP4</text>
+<rect x="300" y="294" width="135.1" height="11" fill="#1d4ed8"/>
+<text x="440.1" y="304.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">122.8</text>
+<rect x="300" y="307" width="95.6" height="11" fill="#60a5fa"/>
+<text x="400.6" y="317.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">86.9</text>
+<rect x="300" y="320" width="41.9" height="11" fill="#9aa3ad"/>
+<text x="346.9" y="330.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">38.1</text>
+<text x="290.0" y="367.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Gemma-4-31B-it NVFP4</text>
+<rect x="300" y="345" width="49.3" height="11" fill="#1d4ed8"/>
+<text x="354.3" y="355.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">44.8</text>
+<rect x="300" y="358" width="34.2" height="11" fill="#60a5fa"/>
+<text x="339.2" y="368.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">31.1</text>
+<rect x="300" y="371" width="9.4" height="11" fill="#9aa3ad"/>
+<text x="314.4" y="381.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">8.5</text>
+<text x="290.0" y="418.5" font-size="13" fill="#1f2328" text-anchor="end" font-weight="normal">Gemma-4-31B-it BF16</text>
+<rect x="300" y="396" width="27.3" height="11" fill="#1d4ed8"/>
+<text x="332.3" y="406.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">24.8</text>
+<rect x="300" y="409" width="20.6" height="11" fill="#60a5fa"/>
+<text x="325.6" y="419.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">18.7</text>
+<rect x="300" y="422" width="7.2" height="11" fill="#9aa3ad"/>
+<text x="312.1" y="432.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">6.5</text>
+<text x="20.0" y="505.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">서버 전체 = 조건의 생성 토큰 합 ÷ 요청이 하나라도 처리 중이던 시간.</text>
+<text x="20.0" y="525.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">입력: 한국어 기술 문서 말뭉치 조각 + 요약 지시. 최대 생성 512토큰, 조건마다 3회 반복.</text>
+<text x="20.0" y="545.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">노드 1대(TP=2 표시는 2대), vLLM, greedy, thinking 끔(gpt-oss 는 reasoning effort low, 추론 토큰 포함).</text>
+<text x="20.0" y="565.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">서버 --max-num-seqs 8: 동시 16건이면 절반은 빈 자리를 기다린다.</text>
+<text x="20.0" y="585.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">출처: docs/dgx-spark/figures/speed_grid.csv (조건: docs/dgx-spark/README.md 3장, 5장).</text>
+</svg>

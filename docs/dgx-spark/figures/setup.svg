@@ -10,22 +10,22 @@
 <line x1="340" y1="76" x2="540" y2="76" stroke="#1f2328" stroke-width="3"/>
 <line x1="340" y1="100" x2="540" y2="100" stroke="#1f2328" stroke-width="3"/>
 <text x="440.0" y="68.0" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="normal">200 Gb/s 링크 × 2</text>
-<text x="20.0" y="160.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">방식 1. 노드마다 모델 1개 — 이 문서의 측정값(3장)은 모두 이 방식</text>
+<text x="20.0" y="160.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">방식 1. 노드마다 모델 1개 — 3장의 측정값</text>
 <rect x="40" y="172" width="300" height="58" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="190.0" y="197.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">vLLM 서버 1 (TP=1)</text>
 <text x="190.0" y="218.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">모델 하나를 통째로 이 노드 메모리에</text>
 <rect x="540" y="172" width="300" height="58" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="690.0" y="197.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">vLLM 서버 2 (TP=1)</text>
 <text x="690.0" y="218.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">모델 하나를 통째로 이 노드 메모리에</text>
-<text x="20.0" y="268.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">방식 2. TP=2 — 모델 1개를 두 노드에 나눠 계산 (이 저장소 스크립트로는 미검증)</text>
-<rect x="30" y="280" width="820" height="84" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
-<rect x="40" y="290" width="300" height="64" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="20.0" y="268.0" font-size="14" fill="#1f2328" text-anchor="start" font-weight="bold">방식 2. TP=2 — 모델 1개를 두 노드에 나눠 계산 — 5장의 측정값</text>
+<rect x="30" y="280" width="820" height="84" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<rect x="40" y="290" width="300" height="64" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="190.0" y="316.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">rank 0: API 서버</text>
 <text x="190.0" y="338.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">가중치의 절반</text>
-<rect x="540" y="290" width="300" height="64" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="540" y="290" width="300" height="64" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="690.0" y="316.0" font-size="13" fill="#1f2328" text-anchor="middle" font-weight="bold">rank 1: --headless (계산만)</text>
 <text x="690.0" y="338.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">가중치의 절반</text>
-<line x1="340" y1="322" x2="540" y2="322" stroke="#57606a" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="440.0" y="314.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">NCCL</text>
+<line x1="340" y1="322" x2="540" y2="322" stroke="#2563eb" stroke-width="2"/>
+<text x="440.0" y="314.0" font-size="12" fill="#57606a" text-anchor="middle" font-weight="normal">NCCL (RoCE)</text>
 <text x="20.0" y="392.0" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal">노드 이름, 주소, 인터페이스는 일부러 적지 않았다. 출처: docs/dgx-spark/README.md 1장, 5장.</text>
 </svg>
