@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM 평가 실시간 보기</title>
+<style>
+:root { color-scheme:dark; --bg:#0b0c0e; --card:#15171a; --code:#0f1113; --ink:#e8eaed; --muted:#8b9098; --line:#272a30; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; --acc:#60a5fa; --ans:#10201a; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 'Noto Sans KR','Segoe UI',system-ui,sans-serif; }
+header { position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; flex-wrap:wrap; gap:8px 28px; align-items:baseline; z-index:2; }
+h1 { font-size:18px; margin:0; }
+.kv { color:var(--muted); font-size:13px; } .kv b { color:var(--ink); font-size:15px; }
+.bar { height:6px; background:var(--line); border-radius:3px; width:220px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); }
+main { padding:16px 20px; display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:16px; }
+/* In-flight items fill a fixed 2x2 grid of equal rectangles that fits the window below the header. */
+body { height:100vh; display:flex; flex-direction:column; }
+main { flex:1; min-height:0; }
+#inflight { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:14px; min-height:0; }
+#inflight .empty { grid-column:1/-1; }
+#inflight .card { margin:0; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+#inflight .q { flex:none; max-height:4.6em; overflow:auto; }
+#inflight .ch { flex:none; max-height:6.2em; overflow:auto; }
+#inflight pre.rs { flex:1; min-height:0; max-height:none; }
+#inflight pre.ans { flex:none; max-height:5.5em; }
+main > aside { overflow:auto; margin:0; }
+@media (max-width:900px) { body { height:auto; display:block; } main { grid-template-columns:1fr; } #inflight { grid-template-columns:1fr; grid-template-rows:none; grid-auto-rows:70vh; } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+.card h2 { font-size:14px; margin:0 0 6px; display:flex; justify-content:space-between; gap:12px; }
+.q { white-space:pre-wrap; font-size:14px; margin:4px 0 8px; }
+.ch { font-size:13px; color:var(--muted); margin:0 0 8px; padding-left:16px; }
+.lbl { font-size:12px; color:var(--muted); margin-top:6px; }
+pre { white-space:pre-wrap; word-break:break-word; background:var(--code); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:10px; margin:4px 0 0; font:13px/1.55 'Cascadia Code',ui-monospace,monospace; max-height:280px; overflow:auto; }
+pre.ans { max-height:160px; background:var(--ans); border-color:#1f3a2c; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+td, th { padding:5px 6px; border-bottom:1px solid var(--line); text-align:left; }
+td.n { text-align:right; font-variant-numeric:tabular-nums; }
+td.ok, td.bad, td.warn, td.n, td.id { white-space:nowrap; }
+td.cut { max-width:92px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ok { color:var(--ok); font-weight:700; } .bad { color:var(--bad); font-weight:700; } .warn { color:var(--warn); font-weight:700; }
+th { color:var(--muted); font-weight:600; }
+::-webkit-scrollbar { width:10px; height:10px; } ::-webkit-scrollbar-thumb { background:#33373e; border-radius:5px; } ::-webkit-scrollbar-track { background:transparent; }
+.empty { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="run">평가 대기 중</h1>
+  <span class="kv">모델 <b id="model">-</b></span>
+  <span class="kv">세트 <b id="ds">-</b></span>
+  <span class="kv">진행 <b id="prog">-</b></span>
+  <span class="kv" id="running" hidden></span>
+  <div class="bar"><i id="pbar" style="width:0"></i></div>
+  <span class="kv">정답률 <b id="acc">-</b></span>
+  <span class="kv">경과 <b id="el">-</b></span>
+  <span class="kv" id="stale"></span>
+</header>
+<main>
+  <section id="inflight"><p class="empty">진행 중인 문항이 없다.</p></section>
+  <aside class="card"><h2>최근 끝난 문항</h2><table><thead><tr><th>문항</th><th>정답</th><th>예측</th><th></th><th class="n">초</th><th class="n">토큰</th></tr></thead><tbody id="recent"></tbody></table></aside>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + '분 ' + (s % 60) + '초'; };
+  const cards = new Map(); const slots = [];
+  function card(it) {
+    let c = cards.get(it.id);
+    if (!c) {
+      c = el('div', 'card');
+      const h = el('h2'); h.append(el('span', null, it.id), el('span', 'kv')); c.append(h);
+      c.append(el('div', 'q', it.question));
+      if (it.choices.length) { const ol = el('ol', 'ch'); ol.type = 'A'; it.choices.forEach(x => ol.append(el('li', null, x))); c.append(ol); }
+      c.append(el('div', 'lbl', '추론'), el('pre', 'rs'), el('div', 'lbl', '답'), el('pre', 'ans'));
+      let i = slots.indexOf(null); if (i < 0) i = slots.length; slots[i] = it.id; c.style.order = i;
+      cards.set(it.id, c);
+    }
+    return c;
+  }
+  async function tick() {
+    let s;
+    try { const r = await fetch('state.json?t=' + Date.now(), { cache: 'no-store' }); s = await r.json(); }
+    catch (e) { $('stale').textContent = '상태 파일을 읽지 못했다'; return; }
+    const now = s.now;
+    $('run').textContent = s.run; $('model').textContent = s.model;
+    $('ds').textContent = s.dataset + ' · ' + s.mode + ' · thinking ' + s.thinking + ' · ' + ({ served: '서비스 샘플링', greedy: 'greedy' }[s.sampling] ?? s.sampling) + ' · 한도 ' + s.max_tokens;
+    $('prog').textContent = s.done + ' / ' + s.total; $('pbar').style.width = (100 * s.done / s.total) + '%';
+    // Only the longest-running requests come as cards (LIVE_CARDS in kimi/harness_common.py); the header counts all of them.
+    $('running').hidden = !(s.running > s.inflight.length);
+    $('running').replaceChildren('요청 중 ', el('b', null, s.running), ' (오래 걸린 ' + s.inflight.length + '건 표시)');
+    $('acc').textContent = s.done ? (100 * s.correct / s.done).toFixed(1) + '% (' + s.correct + ')' : '-';
+    $('el').textContent = fmt(now - s.started);
+    $('stale').textContent = (Date.now() / 1000 - now > 5) ? '업데이트 멈춤 (' + fmt(Date.now() / 1000 - now) + ' 전)' : '';
+    const box = $('inflight'); const live = new Set(s.inflight.map(x => x.id));
+    for (const [id, c] of cards) if (!live.has(id)) { c.remove(); cards.delete(id); slots[slots.indexOf(id)] = null; }
+    if (!s.inflight.length) { box.replaceChildren(el('p', 'empty', '진행 중인 문항이 없다.')); }
+    else {
+      if (box.querySelector('.empty')) box.replaceChildren();
+      for (const it of s.inflight) {
+        const c = card(it); if (!c.isConnected) box.append(c);
+        c.querySelector('h2 .kv').textContent = fmt(now - it.start) + ' · 추론 ' + it.reasoning_chars + '자 · 정답 ' + it.answer;
+        const rs = c.querySelector('pre.rs'), an = c.querySelector('pre.ans');
+        const stick = rs.scrollTop + rs.clientHeight >= rs.scrollHeight - 8;
+        rs.textContent = it.reasoning || '(추론 없음)'; an.textContent = it.content || '';
+        if (stick) rs.scrollTop = rs.scrollHeight;
+      }
+    }
+    const tb = $('recent'); tb.replaceChildren();
+    for (const r of s.recent) {
+      const tr = el('tr');
+      const cut = v => { const td = el('td', 'cut', v); td.title = v; return td; };
+      tr.append(el('td', 'id', r.id), cut(String(r.answer)), cut(String(r.pred ?? '-')),
+        el('td', r.correct ? 'ok' : (r.finish === 'length' || r.finish === 'repetition' ? 'warn' : 'bad'), r.correct ? '맞음' : ({ length: '잘림', repetition: '반복' }[r.finish] || '틀림')),
+        el('td', 'n', r.total_s != null ? r.total_s.toFixed(1) : '-'), el('td', 'n', r.reasoning_tokens ?? '-'));
+      tb.append(tr);
+    }
+  }
+  tick(); setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>

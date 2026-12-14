@@ -1,0 +1,14 @@
+# Raw downloads behind the request files, as paths relative to the <raw dir> given to prep_kimi.py. Hugging Face
+# datasets (GPQA and ZeroBench are gated): accept each dataset's terms and download them yourself; never commit the
+# data, the request files or model outputs.
+# Check before prep: cd <raw dir> && grep -v '^#' <this file> | grep . | sha256sum -c
+# Revisions: Idavidrein/gpqa 83022cefff930aea54f654c0b282e74b9eeda5c6,
+# MMMU/MMMU_Pro 0d7426df4ccb3d8704a992fe6850abee7c262127, jonathan-roberts1/zerobench 8fcdfd9138c802cac52b774b36946e70f738f500.
+41d1213cd7a4998605a26c2798500652572007161b3a92817ba46b35befcd305  ./Idavidrein/gpqa/gpqa_diamond.csv
+1a4e66a232e89fd3f3b4cb8090ca429c046b0cd00c8171a8c38b31ad518ea957  ./MMMU/MMMU_Pro/standard (10 options)/test-00000-of-00002.parquet
+cdb73c3bfbfc79401c354e50e8f9baf245c5520e7d035f10574452645c37c751  ./MMMU/MMMU_Pro/standard (10 options)/test-00001-of-00002.parquet
+ea6f864a650517d61283da560e1cb6034b9b3db77db4a1a84cf48af5e0b45b48  ./MMMU/MMMU_Pro/vision/test-00000-of-00004.parquet
+e4e590b50f51003b7a520a4b7b9dba0321634e35edd55ed31b040f621f6334c3  ./MMMU/MMMU_Pro/vision/test-00001-of-00004.parquet
+a2606016e29d8eb2e11dc217e1b603bb2c37642a705c68599aa46a69f2b5c5df  ./MMMU/MMMU_Pro/vision/test-00002-of-00004.parquet
+1bf3f7f259806d960c05679fe3fee4aefdef62c7387c747aec5614f6c2763d56  ./MMMU/MMMU_Pro/vision/test-00003-of-00004.parquet
+d6e775b73e93e09eb9ef11f99c0f1e4083fcbf15c41886ae3f3e231c7d39e80a  ./jonathan-roberts1/zerobench/data/zerobench-00000-of-00001.parquet
