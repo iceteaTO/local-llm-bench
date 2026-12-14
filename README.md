@@ -1,75 +1,139 @@
-# local-llm-bench
+<h1 align="center">local-llm-bench</h1>
 
-OpenAI 호환 [vLLM](https://github.com/vllm-project/vllm) 서버에 올린 로컬 LLM 을 재는 작은 도구 모음이다. 모두 Python 표준 라이브러리만 쓴다(`kimi/prep_kimi.py` 만 pyarrow 가 필요하다).
+<p align="center">
+  <b>Benchmark and serve local LLMs on NVIDIA DGX Spark (GB10).</b><br>
+  Speed benchmark · frontier-eval reproduction · live eval viewer · faithfulness judge. Python standard library only.
+</p>
 
-## 요구 사항
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776ab.svg">
+  <img alt="Dependencies: stdlib only" src="https://img.shields.io/badge/deps-stdlib%20only-brightgreen.svg">
+  <img alt="Hardware: DGX Spark GB10" src="https://img.shields.io/badge/hardware-DGX%20Spark%20%28GB10%29-76b900.svg">
+  <img alt="Server: vLLM" src="https://img.shields.io/badge/server-vLLM-30a2ff.svg">
+</p>
 
-- Python 3.12
-- OpenAI 호환 서버(`/v1/chat/completions` 스트리밍, `/v1/models`). 아래 기능은 vLLM 에 맞춰져 있다.
-  - `speed/spark_bench.py`: `/tokenize`, `/metrics`(`vllm:` 카운터)
-  - `kimi/kimi_eval.py`: `/health`
-  - 모든 도구: `chat_template_kwargs.enable_thinking`(thinking 을 켜고 끄는 모델용). gpt-oss 처럼 끌 수 없는 모델은 `--reasoning-effort` 를 쓴다(속도, 근거 점검).
+<p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
 
-## 도구
+---
 
-### 1. 속도 측정 — `speed/`
+DGX Spark gives you 121.7 GiB of unified memory but only 273 GB/s of memory bandwidth, so the model you pick decides the speed more than any server flag. This repo collects the tools and the measured numbers we used to choose and serve models on two GB10 machines: what ran, how fast, and what broke.
 
-입력 길이와 동시 요청 수를 바꿔 가며 TTFT, prefill/decode 속도, 서버 출력 속도, speculative decoding 수락률을 잰다.
+- **Measured on real hardware.** Every number comes from a GB10 node, with the model revision and container digest pinned so you can reproduce it.
+- **No dependencies.** The tools use only the Python standard library and talk to any OpenAI-compatible vLLM server.
+- **Honest about gaps.** Anything not run yet is marked untested.
 
-- 말뭉치(`--corpus`)는 **직접 준비해야 한다**(필수, 저장소에 없다). UTF-8 텍스트 파일이고, 가장 큰 `--inputs` 값보다 몇 배 길어야 한다. 프롬프트 지시문은 한국어 요약 요청이다.
-- 요청마다 다른 nonce 와 다른 말뭉치 구간으로 시작해 서버의 prefix cache 가 prefill 을 줄이지 못하게 한다.
+## Results at a glance (1 node)
+
+<p align="center">
+  <img src="docs/dgx-spark/figures/decode_tps_1node.svg" width="49%" alt="Decode speed per request on one GB10 node">
+  <img src="docs/dgx-spark/figures/ttft_16k_1node.svg" width="49%" alt="Time to first token at 16k input on one GB10 node">
+</p>
+
+| Model | Weights | Speculative decoding | Decode tok/s (per request) | TTFT @ 16k tokens |
+|---|---|---|---:|---:|
+| **Qwen3.6-35B-A3B** | NVFP4 | MTP 3 | **59.5** | **2.5 s** |
+| Qwen4-35B-A3B | FP8 | MTP 3 | 23.0 | 3.1 s |
+| gpt-oss-120b | MXFP4 | none | 20.5 | 3.5 s |
+| Qwen3.8-27B | NVFP4 | DFlash2 8 | 18.7 | 7.7 s |
+| Gemma-4-31B-it | BF16 | none | 3.7 | 23.1 s |
+
+Decode speed is the per-request median on short prompts at concurrency 4. TTFT is measured with about 16k tokens of document context at concurrency 2. Both use vLLM, greedy decoding and thinking off (gpt-oss: reasoning effort low). Full conditions, server arguments and caveats are in the [DGX Spark field notes](docs/dgx-spark/README.md) (Korean).
+
+**Takeaway:** on GB10 the fastest setups combine a small-active-parameter MoE, 4-bit weights (NVFP4/MXFP4) and speculative decoding. A dense 31B model in BF16 stays under the bandwidth ceiling of about 4.4 tok/s whatever the server settings.
+
+## What's inside
+
+| Tool | Path | What it does |
+|---|---|---|
+| Speed benchmark | [`speed/`](speed/) | TTFT, prefill and decode tok/s, server throughput and speculative-decoding acceptance over an input-length × concurrency grid |
+| Frontier-eval reproduction | [`kimi/`](kimi/) | Runs the GPQA-Diamond, MMMU-Pro and ZeroBench rows of the Kimi-K3.1-Pro eval table with the official prompts and graders |
+| Live eval viewer | [`live/`](live/) | A browser page that shows in-flight reasoning, answers, accuracy and progress while an eval runs |
+| Faithfulness judge | [`faith/`](faith/) | RAGAS-style: splits an answer into claims and has a judge model check each claim against the given context |
+| DGX Spark field notes | [`docs/dgx-spark/`](docs/dgx-spark/README.md) | Hardware limits, vLLM recipes per model, pitfalls and fixes, 2-node (TP=2) setup |
+
+<p align="center">
+  <img src="docs/dgx-spark/figures/live_viewer_synthetic.png" width="90%" alt="Live eval viewer (synthetic sample data)"><br>
+  <sub>Live eval viewer, rendered with synthetic sample questions.</sub>
+</p>
+
+## Quick start
+
+You need Python 3.12 and an OpenAI-compatible vLLM server. The serving recipes for each model are in the [field notes](docs/dgx-spark/README.md#2-서빙-레시피).
+
+**1. Measure speed.** Bring your own UTF-8 text corpus, several times longer than the largest input.
 
 ```bash
-python3 speed/spark_bench.py --base-url http://127.0.0.1:8000 --model <id> --corpus my_corpus.txt \
-    --out out/run1 --inputs 1000,8000,32000 --thinking off --concurrency 1,4,16 \
-    --repeats 3 --max-tokens 1024 --seed 42
-python3 -I speed/summarize_speed.py out/run1 [out/run2 ...] > speed.json
+python3 speed/spark_bench.py --base-url http://127.0.0.1:8000 --model <model id> \
+    --corpus my_corpus.txt --out out/run1 \
+    --inputs 1000,8000,32000 --concurrency 1,4,16 --thinking off \
+    --repeats 3 --max-tokens 512 --seed 42
+python3 -I speed/summarize_speed.py out/run1 > speed.json
 ```
 
-### 2. Kimi-K3.1-Pro 평가표 일부 재현 — `kimi/`
-
-[Kimi-K3.1-Pro 모델 카드](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)의 평가표 중 GPQA-Diamond, MMMU-Pro(standard 10지선다, vision), ZeroBench 를 공식 프롬프트와 채점 코드대로 돌린다. 자세한 설정과 실행 순서는 [kimi/README.md](kimi/README.md).
+**2. Reproduce eval rows.** Download the datasets yourself first (see [Data rules](#data-rules)).
 
 ```bash
-python3 kimi/prep_kimi.py <raw dir> data/          # pyarrow 필요
-python3 kimi/kimi_eval.py --base-url http://127.0.0.1:8000 --model <id> \
+python3 kimi/prep_kimi.py <raw dir> data/            # needs pyarrow
+python3 kimi/kimi_eval.py --base-url http://127.0.0.1:8000 --model <model id> \
     --requests data/gpqa_diamond.jsonl --out results/gpqa_diamond.jsonl --run-name gpqa \
     --concurrency 32 --max-tokens 81920 --temperature 1.0 --top-p 0.95 --seed 42 --live-dir live
 python3 -I kimi/score.py data results > scores.json
 ```
 
-### 3. 실시간 보기 — `live/index.html`
-
-`kimi_eval.py --live-dir live` 가 1초마다 쓰는 `live/state.json` 을 읽어, 처리 중인 요청 4건의 생각 글과 답, 진행 수, 정답률, 최근 끝난 문항을 보여 준다.
-
-![실시간 보기 화면 (가짜 데이터로 그린 예시)](docs/dgx-spark/figures/live_viewer_synthetic.png)
-
-위 화면은 화면 예시용 가짜 문항(`Sample question 1` 등)으로 그렸다. 실제 평가 문항은 들어 있지 않다.
+**3. Watch it live.**
 
 ```bash
-python3 -m http.server 8090 -d live      # 브라우저에서 http://127.0.0.1:8090/
+python3 -m http.server 8090 -d live                  # open http://127.0.0.1:8090/
 ```
 
-### 4. 근거 점검(faithfulness) — `faith/`
-
-RAGAS 방식으로 답변을 주장 문장으로 나누고, 주장마다 답변 모델에게 준 근거 문서로 뒷받침되는지 판정 모델이 가린다. 입력 형식은 [faith/README.md](faith/README.md).
+**4. Check faithfulness.** Input formats are in [faith/README.md](faith/README.md).
 
 ```bash
-python3 faith/faith_judge.py --base-url http://127.0.0.1:8000 --model <judge id> \
+python3 faith/faith_judge.py --base-url http://127.0.0.1:8000 --model <judge model id> \
     --dataset items.jsonl --answers modelA=answers_a.jsonl --out faith.jsonl
 ```
 
-## DGX Spark (GB10) 현장 기록
+## Repository layout
 
-NVIDIA GB10 장비(DGX Spark 계열) 2대에서 공개 모델을 vLLM 으로 서빙하며 확인한 장비 한계, 돌아간 서빙 인자, 함정과 해결, 노드 1대 실측 속도는 [docs/dgx-spark/README.md](docs/dgx-spark/README.md).
+```
+speed/            spark_bench.py, summarize_speed.py
+kimi/             prep_kimi.py, kimi_eval.py, score.py, SOURCES.txt (dataset pins)
+live/             index.html
+faith/            faith_judge.py
+docs/dgx-spark/   field notes + figures/ (CSV, make_figures.py, SVG)
+```
 
-## 데이터 규칙
+## Roadmap
 
-- 이 저장소에는 데이터셋, 요청 파일, 모델 출력이 없고, 앞으로도 넣지 않는다.
-- GPQA 와 ZeroBench 는 Hugging Face 게이트 데이터셋이다. 각자 이용 조건에 동의하고 직접 내려받는다. MMMU-Pro 도 직접 내려받는다. 고정 revision 과 sha256 은 [kimi/SOURCES.txt](kimi/SOURCES.txt).
-- **GPQA 와 ZeroBench 문항은 공개하면 안 된다.** GPQA 는 접근 조건으로 문항을 온라인에 평문이나 그림으로 공개하지 않겠다는 동의를 받고, ZeroBench 는 데이터가 학습 말뭉치에 들어가지 않게 해 달라고 요청한다. 요청 파일, 결과 파일, 실시간 보기 화면, 보고서에 문항이 들어가므로 공개 저장소나 공개 페이지에 올리지 않는다.
+- [x] 1-node decode speed and 16k TTFT for five public models
+- [x] Serving recipes and pitfalls for GB10
+- [ ] Full speed grid: input 1k/8k/32k × concurrency 1/4/16
+- [ ] Gemma-4-31B-IT-NVFP4 on GB10
+- [ ] 2-node TP=2 (Qwen3.8-27B + DFlash2) speed
+- [ ] GPQA-Diamond, MMMU-Pro and ZeroBench scores for the same models
 
-## 라이선스
+## Contributing
 
-- 이 패키지는 MIT 라이선스다([LICENSE](LICENSE)). 다른 프로젝트에서 옮긴 코드는 각자의 라이선스(MIT, Apache-2.0)를 따른다.
-- 다른 프로젝트에서 옮긴 코드와 그 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Numbers from other GB10 / DGX Spark machines are very welcome. Open an issue or a pull request with:
+
+- the `summarize_speed.py` JSON,
+- the model ID and its Hugging Face revision,
+- the vLLM version and container image digest,
+- the `vllm serve` arguments you used.
+
+Bug reports and fixes for the tools are welcome too.
+
+## Data rules
+
+- This repo contains no datasets, request files or model outputs, and never will.
+- GPQA and ZeroBench are gated on Hugging Face: accept their terms and download them yourself. Download MMMU-Pro yourself as well. Pinned revisions and sha256 values are in [kimi/SOURCES.txt](kimi/SOURCES.txt).
+- **Do not publish GPQA or ZeroBench questions.** GPQA asks users not to reveal examples online, and ZeroBench asks that its data stay out of training corpora. Request files, results, live-viewer screenshots and reports contain the questions, so keep them private.
+
+## License and acknowledgements
+
+MIT, see [LICENSE](LICENSE). Code ported from other projects keeps its own license (MIT, Apache-2.0); details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Thanks to [vLLM](https://github.com/vllm-project/vllm), [openai/simple-evals](https://github.com/openai/simple-evals), [MMMU-Benchmark/MMMU](https://github.com/MMMU-Benchmark/MMMU), [ZeroBench](https://github.com/jonathan-roberts1/zerobench) and the community DGX Spark vLLM images.
+
+This is an independent project, not affiliated with NVIDIA or Lenovo.
